@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario Interactivo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 30px 15px;
+            margin: 0;
+        }
+        .form-container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1a73e8;
+            border-bottom: 2px solid #e8eaed;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 22px;
+        }
+        label.question {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        /* Estilos para la escala lineal */
+        .linear-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #e8eaed;
+        }
+        .scale-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .scale-option input {
+            margin-top: 6px;
+            cursor: pointer;
+        }
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        /* Estilos para las casillas (checkboxes) */
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: normal;
+            cursor: pointer;
+        }
+        .checkbox-group input {
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+        /* Clase para ocultar/mostrar el campo condicional */
+        .hidden {
+            display: none;
+        }
+        .conditional-field {
+            background-color: #fff8e1;
+            padding: 15px;
+            border-left: 4px solid #fbc02d;
+            border-radius: 4px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        button {
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+        }
+        button:hover {
+            background-color: #1557b0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <h2>Encuesta de Satisfacción</h2>
+    <form id="miFormulario">
+
+        <!-- 1. Respuesta corta -->
+        <div class="form-group">
+            <label class="question" for="nombre">1. ¿Cuál es tu nombre?</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Escribe tu respuesta..." required>
+        </div>
+
+        <!-- 2. Lista desplegable -->
+        <div class="form-group">
+            <label class="question" for="departamento">2. ¿Con qué área interactuaste?</label>
+            <select id="departamento" name="departamento" required>
+                <option value="" disabled selected>Selecciona una opción...</option>
+                <option value="soporte">Soporte Técnico</option>
+                <option value="ventas">Ventas</option>
+                <option value="facturacion">Facturación</option>
+                <option value="otro">Otro</option>
+            </select>
+        </div>
+
+        <!-- 3. Escala lineal (1 al 5) -->
+        <div class="form-group">
+            <label class="question">3. ¿Qué tan satisfecho estás con el servicio?</label>
+            <div class="linear-scale">
+                <label class="scale-option">1<input type="radio" name="escala" value="1" required></label>
+                <label class="scale-option">2<input type="radio" name="escala" value="2"></label>
+                <label class="scale-option">3<input type="radio" name="escala" value="3"></label>
+                <label class="scale-option">4<input type="radio" name="escala" value="4"></label>
+                <label class="scale-option">5<input type="radio" name="escala" value="5"></label>
+            </div>
+            <div class="scale-labels">
+                <span>Muy insatisfecho</span>
+                <span>Muy satisfecho</span>
+            </div>
+        </div>
+
+        <!-- 3b. Respuesta corta CONDICIONAL (Solo aparece si elige 1, 2 o 3) -->
+        <div class="form-group conditional-field hidden" id="campoMotivo">
+            <label class="question" for="motivo">¿Podrías contarnos brevemente por qué nos diste esa calificación?</label>
+            <input type="text" id="motivo" name="motivo" placeholder="Escribe tu comentario aquí...">
+        </div>
+
+        <!-- 4. Casillas de verificación (Checkboxes) -->
+        <div class="form-group">
+            <label class="question">4. ¿Qué aspectos destacarías? (Puedes marcar varios)</label>
+            <div class="checkbox-group">
+                <label><input type="checkbox" name="aspectos" value="rapidez"> Rapidez de respuesta</label>
+                <label><input type="checkbox" name="aspectos" value="amabilidad"> Amabilidad del personal</label>
+                <label><input type="checkbox" name="aspectos" value="solucion"> Efectividad en la solución</label>
+                <label><input type="checkbox" name="aspectos" value="precio"> Precios claros</label>
+            </div>
+        </div>
+
+        <button type="submit">Enviar respuestas</button>
+    </form>
+</div>
+
+<script>
+    // Seleccionamos todos los radio buttons de la escala lineal y el contenedor condicional
+    const escalaOpciones = document.querySelectorAll('input[name="escala"]');
+    const campoMotivo = document.getElementById('campoMotivo');
+    const inputMotivo = document.getElementById('motivo');
+
+    // Escuchamos cuando el usuario cambia su selección en la escala
+    escalaOpciones.forEach(opcion => {
+        opcion.addEventListener('change', function() {
+            const valor = parseInt(this.value);
+
+            // Si escoge 1, 2 o 3, se muestra el campo de respuesta corta y se vuelve obligatorio
+            if (valor <= 3) {
+                campoMotivo.classList.remove('hidden');
+                inputMotivo.setAttribute('required', 'required');
+            } else {
+                // Si escoge 4 o 5, se oculta, se limpia y deja de ser obligatorio
+                campoMotivo.classList.add('hidden');
+                inputMotivo.removeAttribute('required');
+                inputMotivo.value = '';
+            }
+        });
+    });
+
+    // Evento de ejemplo al enviar el formulario
+    document.getElementById('miFormulario').addEventListener('submit', function(event) {
+        event.preventDefault(); // Evita recargar la página
+        alert('¡Formulario enviado con éxito!');
+        this.reset();
+        campoMotivo.classList.add('hidden');
+    });
+</script>
+
+</body>
+</html>
