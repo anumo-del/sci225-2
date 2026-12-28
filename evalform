@@ -3,212 +3,443 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulario Interactivo</title>
+    <title>Evaluación de Competencias</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter para mayor legibilidad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f0f2f5;
-            color: #333;
-            display: flex;
-            justify-content: center;
-            padding: 30px 15px;
-            margin: 0;
         }
-        .form-container {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            width: 100%;
-            max-width: 600px;
+        /* Animación suave para la aparición de tarjetas dinámicas */
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
-        h2 {
-            margin-top: 0;
-            color: #1a73e8;
-            border-bottom: 2px solid #e8eaed;
-            padding-bottom: 10px;
+        .animate-card {
+            animation: fadeInSlide 0.2s ease-out forwards;
         }
-        .form-group {
-            margin-bottom: 22px;
-        }
-        label.question {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-        input[type="text"],
-        select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 14px;
-        }
-        /* Estilos para la escala lineal */
-        .linear-scale {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 6px;
-            border: 1px solid #e8eaed;
-        }
-        .scale-option {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            cursor: pointer;
-            font-weight: 500;
-        }
-        .scale-option input {
-            margin-top: 6px;
-            cursor: pointer;
-        }
-        .scale-labels {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: #666;
-            margin-top: 5px;
-        }
-        /* Estilos para las casillas (checkboxes) */
-        .checkbox-group label {
-            display: flex;
-            align-items: center;
-            margin-bottom: 8px;
-            font-weight: normal;
-            cursor: pointer;
-        }
-        .checkbox-group input {
-            margin-right: 10px;
-            transform: scale(1.1);
-        }
-        /* Clase para ocultar/mostrar el campo condicional */
-        .hidden {
-            display: none;
-        }
-        .conditional-field {
-            background-color: #fff8e1;
-            padding: 15px;
-            border-left: 4px solid #fbc02d;
-            border-radius: 4px;
-            animation: fadeIn 0.3s ease-in-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        button {
-            background-color: #1a73e8;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            font-size: 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            width: 100%;
-            font-weight: 600;
-        }
-        button:hover {
-            background-color: #1557b0;
+        /* Estilo visual cuando una opción de escala lineal está seleccionada */
+        .scale-option:has(input[type="radio"]:checked) {
+            background-color: #eff6ff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 1px #2563eb;
         }
     </style>
 </head>
-<body>
+<body class="text-slate-800 antialiased min-h-screen flex items-start justify-center p-4 sm:p-6">
 
-<div class="form-container">
-    <h2>Encuesta de Satisfacción</h2>
-    <form id="miFormulario">
-
-        <!-- 1. Respuesta corta -->
-        <div class="form-group">
-            <label class="question" for="nombre">1. ¿Cuál es tu nombre?</label>
-            <input type="text" id="nombre" name="nombre" placeholder="Escribe tu respuesta..." required>
-        </div>
-
-        <!-- 2. Lista desplegable -->
-        <div class="form-group">
-            <label class="question" for="departamento">2. ¿Con qué área interactuaste?</label>
-            <select id="departamento" name="departamento" required>
-                <option value="" disabled selected>Selecciona una opción...</option>
-                <option value="soporte">Soporte Técnico</option>
-                <option value="ventas">Ventas</option>
-                <option value="facturacion">Facturación</option>
-                <option value="otro">Otro</option>
-            </select>
-        </div>
-
-        <!-- 3. Escala lineal (1 al 5) -->
-        <div class="form-group">
-            <label class="question">3. ¿Qué tan satisfecho estás con el servicio?</label>
-            <div class="linear-scale">
-                <label class="scale-option">1<input type="radio" name="escala" value="1" required></label>
-                <label class="scale-option">2<input type="radio" name="escala" value="2"></label>
-                <label class="scale-option">3<input type="radio" name="escala" value="3"></label>
-                <label class="scale-option">4<input type="radio" name="escala" value="4"></label>
-                <label class="scale-option">5<input type="radio" name="escala" value="5"></label>
+    <!-- Contenedor principal en tarjeta blanca centrada -->
+    <div class="bg-white w-full max-w-5xl rounded-xl shadow-md border border-slate-200 p-5 sm:p-6 my-auto">
+        <!-- Encabezado -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 pb-3 mb-4 gap-2">
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold text-blue-600">Evaluación de Competencias</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Selecciona uno o más contextos por competencia para desplegar su escala de evaluación (0 a 3).</p>
             </div>
-            <div class="scale-labels">
-                <span>Muy insatisfecho</span>
-                <span>Muy satisfecho</span>
+            <div class="flex items-center gap-2 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-bold text-[10px]">R</span> Prioridad R</span>
+                <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[10px]">P</span> Prioridad P</span>
+                <span class="inline-flex items-center gap-1"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[10px]">-</span> Sin prioridad</span>
             </div>
         </div>
 
-        <!-- 3b. Respuesta corta CONDICIONAL (Solo aparece si elige 1, 2 o 3) -->
-        <div class="form-group conditional-field hidden" id="campoMotivo">
-            <label class="question" for="motivo">¿Podrías contarnos brevemente por qué nos diste esa calificación?</label>
-            <input type="text" id="motivo" name="motivo" placeholder="Escribe tu comentario aquí...">
+        <!-- Caja de notificaciones (reemplaza alert() para evitar bloqueos en iframe) -->
+        <div id="statusMessage" class="hidden mb-4 p-3 rounded-lg border text-sm font-medium flex items-center justify-between animate-card" role="alert">
+            <span id="statusText"></span>
+            <button type="button" id="closeStatus" class="ml-3 text-lg leading-none opacity-70 hover:opacity-100" aria-label="Cerrar">&times;</button>
         </div>
 
-        <!-- 4. Casillas de verificación (Checkboxes) -->
-        <div class="form-group">
-            <label class="question">4. ¿Qué aspectos destacarías? (Puedes marcar varios)</label>
-            <div class="checkbox-group">
-                <label><input type="checkbox" name="aspectos" value="rapidez"> Rapidez de respuesta</label>
-                <label><input type="checkbox" name="aspectos" value="amabilidad"> Amabilidad del personal</label>
-                <label><input type="checkbox" name="aspectos" value="solucion"> Efectividad en la solución</label>
-                <label><input type="checkbox" name="aspectos" value="precio"> Precios claros</label>
+        <!-- Formulario principal -->
+        <form id="formEvaluacion" novalidate>
+            <!-- Envoltorio con scroll horizontal en pantallas muy pequeñas -->
+            <div class="overflow-x-auto rounded-lg border border-slate-200 mb-5">
+                <table class="w-full border-collapse text-left text-xs sm:text-[13px]">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                            <th class="p-3 border-r border-slate-200 w-[14%] min-w-[120px]">Competencia</th>
+                            <th class="p-3 border-r border-slate-200 w-[9%] text-center min-w-[80px]">Categoría</th>
+                            <th class="p-3 border-r border-slate-200 w-[31%] min-w-[240px]">Contextos y Prioridad (R / P / -)</th>
+                            <th class="p-3 w-[46%] min-w-[300px]">Escalas lineales por contexto elegido (0 a 3)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+
+                        <!-- ==================== Conocimiento del trabajo (CNA) ==================== -->
+                        <tr class="hover:bg-slate-50/40 transition-colors">
+                            <td class="p-3 border-r border-slate-200 font-semibold text-slate-800 align-middle whitespace-nowrap">
+                                Competencia A
+                            </td>
+                            <td class="p-3 border-r border-slate-200 text-center align-middle">
+                                <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">CNA</span>
+                            </td>
+                            <td class="p-3 border-r border-slate-200 align-top">
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <!-- Combate (R) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="A" data-ctx="Combate" data-link="https://tu-sitio.com/refuerzo-A">
+                                            Combate
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-700 min-w-[20px] text-center">R</span>
+                                    </label>
+                                    <!-- Liquidación (R) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="A" data-ctx="Liquidación" data-link="https://tu-sitio.com/refuerzo-A">
+                                            Liquidación
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 min-w-[20px] text-center">P</span>
+                                    </label>
+                                    <!-- Campamento (P) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="A" data-ctx="Campamento" data-link="https://tu-sitio.com/refuerzo-A">
+                                            Campamento
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-200/80 text-slate-600 min-w-[20px] text-center">-</span>
+                                    </label>
+                                    <!-- Otro (-) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="A" data-ctx="Otro" data-link="https://tu-sitio.com/refuerzo-A">
+                                            Otro
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-200/80 text-slate-600 min-w-[20px] text-center">-</span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td class="p-3 align-top">
+                                <div class="flex flex-col gap-2" id="evals_A">
+                                    <span class="placeholder-txt text-xs text-slate-400 italic py-2 block">Selecciona uno o más contextos...</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- ==================== COMPETENCIA B (CR) ==================== -->
+                        <tr class="hover:bg-slate-50/40 transition-colors">
+                            <td class="p-3 border-r border-slate-200 font-semibold text-slate-800 align-middle whitespace-nowrap">
+                                Competencia B
+                            </td>
+                            <td class="p-3 border-r border-slate-200 text-center align-middle">
+                                <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">CR</span>
+                            </td>
+                            <td class="p-3 border-r border-slate-200 align-top">
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <!-- Combate (P) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="B" data-ctx="Combate" data-link="https://tu-sitio.com/refuerzo-B">
+                                            Combate
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 min-w-[20px] text-center">P</span>
+                                    </label>
+                                    <!-- Liquidación (R) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="B" data-ctx="Liquidación" data-link="https://tu-sitio.com/refuerzo-B">
+                                            Liquidación
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-700 min-w-[20px] text-center">R</span>
+                                    </label>
+                                    <!-- Campamento (R) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="B" data-ctx="Campamento" data-link="https://tu-sitio.com/refuerzo-B">
+                                            Campamento
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-700 min-w-[20px] text-center">R</span>
+                                    </label>
+                                    <!-- Otro (-) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="B" data-ctx="Otro" data-link="https://tu-sitio.com/refuerzo-B">
+                                            Otro
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-200/80 text-slate-600 min-w-[20px] text-center">-</span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td class="p-3 align-top">
+                                <div class="flex flex-col gap-2" id="evals_B">
+                                    <span class="placeholder-txt text-xs text-slate-400 italic py-2 block">Selecciona uno o más contextos...</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- ==================== COMPETENCIA C (NC) ==================== -->
+                        <tr class="hover:bg-slate-50/40 transition-colors">
+                            <td class="p-3 border-r border-slate-200 font-semibold text-slate-800 align-middle whitespace-nowrap">
+                                Competencia C
+                            </td>
+                            <td class="p-3 border-r border-slate-200 text-center align-middle">
+                                <span class="inline-block px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">NC</span>
+                            </td>
+                            <td class="p-3 border-r border-slate-200 align-top">
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <!-- Combate (R) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="C" data-ctx="Combate" data-link="https://tu-sitio.com/refuerzo-C">
+                                            Combate
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-700 min-w-[20px] text-center">R</span>
+                                    </label>
+                                    <!-- Liquidación (-) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="C" data-ctx="Liquidación" data-link="https://tu-sitio.com/refuerzo-C">
+                                            Liquidación
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-slate-200/80 text-slate-600 min-w-[20px] text-center">-</span>
+                                    </label>
+                                    <!-- Campamento (P) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="C" data-ctx="Campamento" data-link="https://tu-sitio.com/refuerzo-C">
+                                            Campamento
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 min-w-[20px] text-center">P</span>
+                                    </label>
+                                    <!-- Otro (P) -->
+                                    <label class="flex items-center justify-between gap-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5 cursor-pointer transition-colors">
+                                        <span class="flex items-center gap-1.5 text-xs font-medium text-slate-700">
+                                            <input type="checkbox" class="ctx-check w-3.5 h-3.5 text-blue-600 rounded border-slate-300 focus:ring-blue-500" data-comp="C" data-ctx="Otro" data-link="https://tu-sitio.com/refuerzo-C">
+                                            Otro
+                                        </span>
+                                        <span class="inline-block px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 min-w-[20px] text-center">P</span>
+                                    </label>
+                                </div>
+                            </td>
+                            <td class="p-3 align-top">
+                                <div class="flex flex-col gap-2" id="evals_C">
+                                    <span class="placeholder-txt text-xs text-slate-400 italic py-2 block">Selecciona uno o más contextos...</span>
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
             </div>
-        </div>
 
-        <button type="submit">Enviar respuestas</button>
-    </form>
-</div>
+            <!-- Botón de envío -->
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold py-2.5 px-4 rounded-lg shadow-sm transition-colors text-sm cursor-pointer">
+                Guardar evaluación
+            </button>
+        </form>
+    </div>
 
-<script>
-    // Seleccionamos todos los radio buttons de la escala lineal y el contenedor condicional
-    const escalaOpciones = document.querySelectorAll('input[name="escala"]');
-    const campoMotivo = document.getElementById('campoMotivo');
-    const inputMotivo = document.getElementById('motivo');
+    <script>
+        (function() {
+            // Definiciones que aparecen directamente debajo de cada valor (0 a 3)
+            const DEFINICIONES = {
+                0: 'No aplica procedimientos o técnicas esenciales para la tarea asignada.',
+                1: 'Requiere correcciones frecuentes para aplicar técnicas o procedimientos.',
+                2: 'Aplica correctamente técnicas, procedimientos y herramientas propias de la función.',
+                3: 'Adapta fundadamente la técnica al contexto y apoya el aprendizaje seguro del equipo.'
+            };
 
-    // Escuchamos cuando el usuario cambia su selección en la escala
-    escalaOpciones.forEach(opcion => {
-        opcion.addEventListener('change', function() {
-            const valor = parseInt(this.value);
+            const form = document.getElementById('formEvaluacion');
+            const statusMessage = document.getElementById('statusMessage');
+            const statusText = document.getElementById('statusText');
+            const closeStatus = document.getElementById('closeStatus');
 
-            // Si escoge 1, 2 o 3, se muestra el campo de respuesta corta y se vuelve obligatorio
-            if (valor <= 3) {
-                campoMotivo.classList.remove('hidden');
-                inputMotivo.setAttribute('required', 'required');
-            } else {
-                // Si escoge 4 o 5, se oculta, se limpia y deja de ser obligatorio
-                campoMotivo.classList.add('hidden');
-                inputMotivo.removeAttribute('required');
-                inputMotivo.value = '';
+            /**
+             * Muestra un mensaje de estado en pantalla (sin usar alert).
+             * @param {string} text - Texto del mensaje.
+             * @param {'success'|'error'} type - Tipo de notificación.
+             */
+            function mostrarMensaje(text, type) {
+                statusText.textContent = text;
+                statusMessage.classList.remove(
+                    'hidden',
+                    'bg-green-50', 'text-green-800', 'border-green-200',
+                    'bg-red-50', 'text-red-800', 'border-red-200'
+                );
+                if (type === 'success') {
+                    statusMessage.classList.add('bg-green-50', 'text-green-800', 'border-green-200');
+                } else {
+                    statusMessage.classList.add('bg-red-50', 'text-red-800', 'border-red-200');
+                }
             }
-        });
-    });
 
-    // Evento de ejemplo al enviar el formulario
-    document.getElementById('miFormulario').addEventListener('submit', function(event) {
-        event.preventDefault(); // Evita recargar la página
-        alert('¡Formulario enviado con éxito!');
-        this.reset();
-        campoMotivo.classList.add('hidden');
-    });
-</script>
+            closeStatus.addEventListener('click', function() {
+                statusMessage.classList.add('hidden');
+            });
 
+            /**
+             * Genera un identificador seguro eliminando acentos y espacios.
+             * @param {string} str
+             * @returns {string}
+             */
+            function limpiarTextoId(str) {
+                return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]/g, '');
+            }
+
+            /**
+             * Restaura el texto guía en el contenedor de escalas si no hay tarjetas.
+             * @param {HTMLElement} container
+             */
+            function verificarPlaceholder(container) {
+                if (container.querySelectorAll('.eval-card').length === 0) {
+                    container.innerHTML = '<span class="placeholder-txt text-xs text-slate-400 italic py-2 block">Selecciona uno o más contextos...</span>';
+                }
+            }
+
+            // Escuchar cambios en cada checkbox de contexto
+            document.querySelectorAll('.ctx-check').forEach(function(check) {
+                check.addEventListener('change', function() {
+                    const comp = this.getAttribute('data-comp');
+                    const ctx = this.getAttribute('data-ctx');
+                    const link = this.getAttribute('data-link');
+                    const safeId = comp + '_' + limpiarTextoId(ctx);
+                    const container = document.getElementById('evals_' + comp);
+
+                    // Eliminar el texto guía si existe
+                    const placeholder = container.querySelector('.placeholder-txt');
+                    if (placeholder) {
+                        placeholder.remove();
+                    }
+
+                    if (this.checked) {
+                        // Evitar duplicados si ya existiera
+                        if (document.getElementById('card_' + safeId)) return;
+
+                        const card = document.createElement('div');
+                        card.className = 'eval-card animate-card bg-slate-50 border border-slate-200 border-l-4 border-l-blue-600 rounded-lg p-2.5';
+                        card.id = 'card_' + safeId;
+
+                        // Construir cuadrícula de 4 columnas (0, 1, 2, 3) con su definición debajo de cada número
+                        let opcionesHTML = '';
+                        [0, 1, 2, 3].forEach(function(num) {
+                            opcionesHTML +=
+                                '<label class="scale-option flex flex-col items-center text-center bg-white border border-slate-300 rounded-md p-1.5 cursor-pointer hover:bg-blue-50/60 hover:border-blue-400 transition-all">' +
+                                    '<input type="radio" name="val_' + safeId + '" value="' + num + '" class="mb-1 cursor-pointer accent-blue-600">' +
+                                    '<span class="font-bold text-sm text-blue-700 leading-none">' + num + '</span>' +
+                                    '<span class="text-[10px] text-slate-600 leading-tight mt-1 break-words">' + DEFINICIONES[num] + '</span>' +
+                                '</label>';
+                        });
+
+                        card.innerHTML =
+                            '<div class="font-semibold text-xs text-slate-800 mb-2 flex items-center justify-between">' +
+                                '<span>' + ctx + '</span>' +
+                                '<span class="text-[10px] font-normal text-slate-500">Elige un nivel</span>' +
+                            '</div>' +
+                            '<div class="grid grid-cols-4 gap-1.5">' +
+                                opcionesHTML +
+                            '</div>' +
+                            '<div class="extra-content hidden mt-2.5 flex flex-wrap items-center gap-2" id="extra_' + safeId + '">' +
+                                '<input type="text" id="obs_' + safeId + '" name="obs_' + safeId + '" placeholder="Respuesta corta (obligatoria)..." class="flex-1 min-w-[160px] px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">' +
+                                '<a href="' + link + '" target="_blank" rel="noopener noreferrer" id="link_' + safeId + '" class="hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md whitespace-nowrap transition-colors">📋 Refuerzo</a>' +
+                            '</div>';
+
+                        container.appendChild(card);
+
+                        // Lógica condicional independiente para esta tarjeta
+                        card.querySelectorAll('input[name="val_' + safeId + '"]').forEach(function(radio) {
+                            radio.addEventListener('change', function() {
+                                const val = parseInt(this.value, 10);
+                                const extra = document.getElementById('extra_' + safeId);
+                                const obs = document.getElementById('obs_' + safeId);
+                                const refLink = document.getElementById('link_' + safeId);
+
+                                if (val === 0 || val === 1) {
+                                    // 0 o 1: mostrar respuesta corta (obligatoria) y enlace de refuerzo
+                                    extra.classList.remove('hidden');
+                                    obs.required = true;
+                                    refLink.classList.remove('hidden');
+                                } else if (val === 3) {
+                                    // 3: mostrar solo respuesta corta (obligatoria)
+                                    extra.classList.remove('hidden');
+                                    obs.required = true;
+                                    refLink.classList.add('hidden');
+                                } else {
+                                    // 2: ocultar ambos y limpiar el campo de texto
+                                    extra.classList.add('hidden');
+                                    obs.required = false;
+                                    obs.value = '';
+                                    refLink.classList.add('hidden');
+                                }
+                            });
+                        });
+                    } else {
+                        // Al desmarcar, eliminar la tarjeta correspondiente
+                        const card = document.getElementById('card_' + safeId);
+                        if (card) {
+                            card.remove();
+                        }
+                        verificarPlaceholder(container);
+                    }
+                });
+            });
+
+            // Validación y envío del formulario
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                try {
+                    const marcados = document.querySelectorAll('.ctx-check:checked');
+                    if (marcados.length === 0) {
+                        mostrarMensaje('Debes seleccionar al menos un contexto antes de guardar la evaluación.', 'error');
+                        return;
+                    }
+
+                    // Validar que cada contexto marcado tenga un valor seleccionado y, si aplica, su respuesta corta
+                    let valido = true;
+                    let errorDetalle = '';
+
+                    marcados.forEach(function(check) {
+                        if (!valido) return;
+                        const comp = check.getAttribute('data-comp');
+                        const ctx = check.getAttribute('data-ctx');
+                        const safeId = comp + '_' + limpiarTextoId(ctx);
+                        const radioSeleccionado = document.querySelector('input[name="val_' + safeId + '"]:checked');
+
+                        if (!radioSeleccionado) {
+                            valido = false;
+                            errorDetalle = 'Falta seleccionar un valor (0 a 3) en Competencia ' + comp + ' - ' + ctx + '.';
+                            return;
+                        }
+
+                        const val = parseInt(radioSeleccionado.value, 10);
+                        const obs = document.getElementById('obs_' + safeId);
+                        if ((val === 0 || val === 1 || val === 3) && obs.value.trim() === '') {
+                            valido = false;
+                            errorDetalle = 'Debes completar la respuesta corta obligatoria en Competencia ' + comp + ' - ' + ctx + '.';
+                            obs.focus();
+                        }
+                    });
+
+                    if (!valido) {
+                        mostrarMensaje(errorDetalle, 'error');
+                        return;
+                    }
+
+                    // Confirmación y reinicio completo del formulario
+                    mostrarMensaje('Evaluación guardada correctamente (' + marcados.length + ' contexto' + (marcados.length > 1 ? 's' : '') + ' evaluado' + (marcados.length > 1 ? 's' : '') + ').', 'success');
+                    form.reset();
+
+                    ['A', 'B', 'C'].forEach(function(comp) {
+                        const container = document.getElementById('evals_' + comp);
+                        container.innerHTML = '';
+                        verificarPlaceholder(container);
+                    });
+                } catch (err) {
+                    console.error('Error al procesar el formulario:', err);
+                    mostrarMensaje('Ocurrió un error inesperado al guardar la evaluación.', 'error');
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
